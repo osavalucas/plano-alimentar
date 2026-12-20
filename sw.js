@@ -1,6 +1,6 @@
 // Funciona sem internet: guarda os arquivos do app no aparelho.
 // Com internet, busca a versão mais nova (e atualiza a cópia); sem internet, usa a cópia.
-const CACHE='plano-v1';
+const CACHE='plano-v2';
 const FILES=['./','index.html','css/app.css','js/data.js','js/plan.js','js/app.js','manifest.json','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});

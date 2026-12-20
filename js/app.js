@@ -1227,9 +1227,12 @@ function codeSheet(title,msg,code,name){
 }
 function importSheet(){
  return{title:'Importar',sub:'Plano ou backup',body:`<p class="sub" style="margin:0 0 12px">Cole aqui a mensagem que você recebeu. Pode colar o texto inteiro: o app encontra o código sozinho.</p>
+  ${navigator.clipboard?.readText?`<button class="btn" id="imP" style="width:100%;margin-bottom:12px">${ic('copy')}Colar o código copiado</button><p class="sub" style="margin:0 0 8px;text-align:center">ou cole você mesmo:</p>`:''}
   <textarea class="ta" id="imT" placeholder="Cole aqui (toque e segure → Colar)" aria-label="Código para importar"></textarea>
-  <button class="btn" id="imOk" style="width:100%;margin-top:12px">${ic('check')}Importar</button>`,
- bind(){$('#imOk').onclick=async()=>{
+  <button class="btn ${navigator.clipboard?.readText?'line':''}" id="imOk" style="width:100%;margin-top:12px">${ic('check')}Importar</button>`,
+ bind(){
+ if($('#imP'))$('#imP').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t.trim())return toast('Nada copiado ainda');$('#imT').value=t;$('#imOk').click()}catch(e){toast('Toque e segure no campo abaixo → Colar');$('#imT').focus()}};
+ $('#imOk').onclick=async()=>{
   try{
    const r=await decodeData($('#imT').value);
    if(r.kind==='PLANO'){if(!validPlan(r.data))throw new Error('O código não tem um plano válido.');const p=addPlan(r.data);hideSheet();location.hash='#hoje';render(true);toast(`Plano “${p.name}” importado e ativo`)}
